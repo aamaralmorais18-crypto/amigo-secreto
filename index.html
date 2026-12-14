@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Amigo Secreto</title>
+<meta name="claude:search" content="Site de amigo secreto online (secret santa). Você cadastra os participantes, faz o sorteio e cada pessoa descobre, em segredo, quem tirou. Ninguém tira a si mesmo e ninguém é sorteado duas vezes. Visual de embrulho de presente com fita vermelha.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Young+Serif&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#eef2f7;--surface:#fff;--ink:#14213d;--muted:#5b6785;--line:#d5dce8;--accent:#c8102e;--accent-ink:#fff;--ok:#1f7a4d;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#0f1b2d;--surface:#18263c;--ink:#e8eef7;--muted:#9aa9c4;--line:#2b3b57;--accent:#ff5a5f;--accent-ink:#1a0608;--ok:#5fd39a}}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#0f1b2d;--surface:#18263c;--ink:#e8eef7;--muted:#9aa9c4;--line:#2b3b57;--accent:#ff5a5f;--accent-ink:#1a0608;--ok:#5fd39a}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "DM Sans",system-ui,sans-serif}
+main{max-width:560px;margin:0 auto;padding:28px 18px 60px}
+h1{font:400 clamp(2rem,8vw,2.8rem)/1.05 "Young Serif",Georgia,serif;margin:0 0 8px}
+h2{font:400 1.4rem/1.2 "Young Serif",Georgia,serif;margin:0 0 6px}
+p.lead{color:var(--muted);margin:0 0 24px;max-width:46ch}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:18px}
+.row{display:flex;gap:8px}
+input{flex:1;min-width:0;font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:12px 14px}
+input:focus,button:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+button{font:inherit;font-weight:700;border:0;border-radius:10px;padding:12px 16px;cursor:pointer;background:var(--accent);color:var(--accent-ink)}
+button.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+button:disabled{opacity:.45;cursor:not-allowed}
+.err{color:var(--accent);min-height:1.4em;margin:8px 0 0;font-size:.92rem}
+ul{list-style:none;margin:14px 0 0;padding:0;display:grid;gap:8px}
+li{display:flex;align-items:center;justify-content:space-between;gap:8px;background:var(--bg);border-radius:10px;padding:10px 12px}
+li button{padding:4px 10px;background:transparent;color:var(--muted);font-weight:500}
+.count{color:var(--muted);font-size:.92rem;margin:14px 0 0}
+.go{width:100%;margin-top:16px;font-size:1.05rem;padding:14px}
+.names{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin-top:18px}
+.names button{background:var(--surface);color:var(--ink);border:1px solid var(--line);padding:16px 12px;text-align:left}
+.names button.seen{color:var(--muted);background:var(--bg);border-style:dashed}
+.names button.seen::after{content:" ✓";color:var(--ok)}
+.bar{display:flex;gap:8px;margin-top:22px;flex-wrap:wrap}
+.hidden{display:none!important}
+.prow{display:flex;flex-wrap:wrap;align-items:center;gap:8px;background:var(--bg);border-radius:10px;padding:10px 12px;margin-top:8px}
+.prow b{flex:1 1 100%;font-weight:700}
+.prow b.seen::after{content:" ✓";color:var(--ok)}
+.prow button,.prow a{padding:8px 12px;font-size:.92rem;border-radius:8px;text-decoration:none;font-weight:700;background:transparent;color:var(--ink);border:1px solid var(--line);cursor:pointer;font-family:inherit}
+.prow a.wa{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+#manual{margin-top:12px}
+.overlay{position:fixed;inset:0;background:rgba(10,16,28,.72);display:flex;align-items:center;justify-content:center;padding:20px;z-index:20}
+.gift{position:relative;width:100%;max-width:380px;background:var(--surface);border-radius:18px;padding:44px 24px 26px;text-align:center;overflow:hidden;border:1px solid var(--line)}
+.gift::before{content:"";position:absolute;left:50%;top:0;bottom:0;width:26px;margin-left:-13px;background:var(--accent);opacity:.16}
+.gift>*{position:relative}
+.who{font:400 clamp(2rem,10vw,2.8rem)/1.1 "Young Serif",Georgia,serif;margin:14px 0 6px;word-break:break-word;color:var(--accent)}
+.veil{filter:blur(14px);user-select:none}
+.small{color:var(--muted);font-size:.92rem}
+@media(prefers-reduced-motion:no-preference){.gift{animation:pop .25s ease-out}@keyframes pop{from{transform:scale(.94);opacity:0}}}
+</style>
+</head>
+<body>
+<main>
+  <h1>Amigo Secreto</h1>
+  <p class="lead">Adicione os participantes e sorteie. Cada pessoa recebe um link só dela e descobre em casa quem tirou. Ninguém tira a si mesmo e ninguém é sorteado duas vezes.</p>
+
+  <section id="setup" class="panel">
+    <h2>Participantes</h2>
+    <div class="row">
+      <input id="name" type="text" placeholder="Nome do participante" maxlength="30" autocomplete="off" aria-label="Nome do participante">
+      <button id="add">Adicionar</button>
+    </div>
+    <p class="err" id="err" role="alert"></p>
+    <ul id="list"></ul>
+    <p class="count" id="count"></p>
+    <button class="go" id="draw" disabled>Sortear</button>
+  </section>
+
+  <section id="result" class="hidden">
+    <div class="panel">
+      <h2>Sorteio feito</h2>
+      <p class="small" style="margin:0">Envie a cada pessoa o link dela (WhatsApp ou copiar). Quem abrir o link vê só o próprio resultado. Não abra os links dos outros para não estragar a surpresa.</p>
+      <div id="rows"></div>
+      <div id="manual" class="hidden"><p class="small" style="margin:0 0 6px">Não deu para copiar sozinho. Selecione e copie o link abaixo:</p><input id="manualIn" readonly></div>
+      <div class="bar">
+        <button class="ghost" id="redo">Novo sorteio</button>
+        <button class="ghost" id="reset">Voltar e editar lista</button>
+      </div>
+      <p class="err" id="confirm" style="color:var(--muted)"></p>
+    </div>
+  </section>
+
+  <section id="me" class="hidden">
+    <div class="gift" style="margin:30px auto 0">
+      <div class="small" id="meTitle"></div>
+      <div class="who veil" id="meWho">Fulano de Tal</div>
+      <p class="small" id="meHint">Confira que ninguém está olhando a tela e toque em Revelar.</p>
+      <div class="row" style="margin-top:18px;justify-content:center"><button id="meBtn">Revelar</button></div>
+      <p class="small" style="margin-top:16px">Guarde segredo até a troca de presentes.</p>
+    </div>
+  </section>
+  <p class="err hidden" id="bad">Este link não é válido. Peça um novo link a quem organizou o sorteio.</p>
+</main>
+
+<div class="overlay hidden" id="modal" role="dialog" aria-modal="true" aria-labelledby="mTitle">
+  <div class="gift">
+    <div class="small" id="mTitle"></div>
+    <div class="who veil" id="mWho"></div>
+    <p class="small" id="mHint">Toque em “Revelar” e confira que ninguém está olhando.</p>
+    <div class="row" style="margin-top:18px;justify-content:center">
+      <button id="reveal">Revelar</button>
+      <button class="ghost hidden" id="hide">Esconder e fechar</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  var people=[], pairs={}, seen={};
+  var $=function(id){return document.getElementById(id)};
+
+  function render(){
+    var ul=$("list"); ul.innerHTML="";
+    people.forEach(function(n,i){
+      var li=document.createElement("li");
+      var s=document.createElement("span"); s.textContent=n;
+      var b=document.createElement("button"); b.textContent="Remover"; b.setAttribute("aria-label","Remover "+n);
+      b.onclick=function(){people.splice(i,1);render()};
+      li.appendChild(s); li.appendChild(b); ul.appendChild(li);
+    });
+    var k=people.length;
+    $("count").textContent=k+(k===1?" participante":" participantes")+(k<3?" · mínimo de 3 para sortear":"");
+    $("draw").disabled=k<3;
+  }
+
+  function addName(){
+    var v=$("name").value.trim().replace(/\s+/g," ");
+    var err=$("err"); err.textContent="";
+    if(!v){err.textContent="Digite um nome para adicionar.";return}
+    if(people.some(function(p){return p.toLowerCase()===v.toLowerCase()})){err.textContent="Esse nome já está na lista. Use um sobrenome ou apelido para diferenciar.";return}
+    people.push(v); $("name").value=""; $("name").focus(); render();
+  }
+
+  function rnd(n){
+    var a=new Uint32Array(1), lim=Math.floor(4294967296/n)*n, x;
+    do{crypto.getRandomValues(a);x=a[0]}while(x>=lim);
+    return x%n;
+  }
+
+  // Embaralha a lista e forma um ciclo: cada pessoa presenteia a próxima.
+  // Garante que ninguém tira a si mesmo, ninguém repete e todos são sorteados.
+  function draw(){
+    var o=people.slice();
+    for(var i=o.length-1;i>0;i--){var j=rnd(i+1);var t=o[i];o[i]=o[j];o[j]=t}
+    pairs={}; seen={};
+    o.forEach(function(p,i){pairs[p]=o[(i+1)%o.length]});
+  }
+
+  // Fora do Claude, os links usam o endereço onde o site estiver hospedado.
+  var BASE=(/^https?:$/.test(location.protocol)&&!/claude/i.test(location.hostname))
+    ? location.href.split("#")[0]
+    : "https://claude.ai/artifact/StntatE2zc13NpBhiunNqP";
+  var HEX="0123456789abcdef";
+  function enc(a,b){
+    var t=new TextEncoder().encode(a+"\u0001"+b), s=1+rnd(255), o=[s], c=0, i;
+    for(i=0;i<t.length;i++){c=(c+t[i])&255;o.push(t[i]^((s*31+i*17+7)&255))}
+    o.push(c^s);
+    return "r"+o.map(function(x){return HEX[x>>4]+HEX[x&15]}).join("");
+  }
+  function dec(h){
+    if(!/^r([0-9a-f]{2})+$/.test(h)||h.length<8) return null;
+    var b=[],i;for(i=1;i<h.length;i+=2)b.push(parseInt(h.substr(i,2),16));
+    var s=b[0],chk=b[b.length-1]^s,t=[],c=0;
+    for(i=1;i<b.length-1;i++){var v=b[i]^((s*31+(i-1)*17+7)&255);t.push(v);c=(c+v)&255}
+    if(c!==chk) return null;
+    try{var p=new TextDecoder("utf-8",{fatal:true}).decode(new Uint8Array(t)).split("\u0001");return p.length===2?p:null}catch(e){return null}
+  }
+  function linkFor(n){return BASE+"#"+enc(n,pairs[n])}
+
+  function copy(link){
+    function fail(){var m=$("manual");m.classList.remove("hidden");$("manualIn").value=link;$("manualIn").focus();$("manualIn").select()}
+    try{navigator.clipboard.writeText(link).then(function(){$("confirm").textContent="Link copiado."},fail)}catch(e){fail()}
+  }
+
+  function showResult(){
+    $("setup").classList.add("hidden"); $("result").classList.remove("hidden");
+    $("confirm").textContent=""; $("manual").classList.add("hidden");
+    var box=$("rows"); box.innerHTML="";
+    people.forEach(function(n){
+      var r=document.createElement("div"); r.className="prow";
+      var nm=document.createElement("b"); nm.textContent=n; if(seen[n]) nm.className="seen";
+      var v=document.createElement("button"); v.textContent="Ver neste aparelho"; v.onclick=function(){openModal(n,nm)};
+      var c=document.createElement("button"); c.textContent="Copiar link"; c.onclick=function(){copy(linkFor(n))};
+      var w=document.createElement("a"); w.className="wa"; w.target="_blank"; w.rel="noopener"; w.textContent="Enviar no WhatsApp";
+      w.href="https://wa.me/?text="+encodeURIComponent("🎁 Amigo secreto! "+n+", abra seu link para descobrir quem você tirou (é segredo): "+linkFor(n));
+      r.appendChild(nm);r.appendChild(v);r.appendChild(c);r.appendChild(w);box.appendChild(r);
+    });
+  }
+
+  function viewLink(){
+    var h=location.hash.replace("#","");
+    if(!h) return;
+    var p=dec(h);
+    $("setup").classList.add("hidden"); $("result").classList.add("hidden");
+    if(!p){$("me").classList.add("hidden");$("bad").classList.remove("hidden");return}
+    $("bad").classList.add("hidden"); $("me").classList.remove("hidden");
+    $("meTitle").textContent="Olá, "+p[0]+"! Você tirou:";
+    $("meWho").textContent="Fulano de Tal"; $("meWho").classList.add("veil");
+    $("meBtn").classList.remove("hidden"); $("meHint").classList.remove("hidden");
+    $("meBtn").onclick=function(){
+      $("meWho").textContent=p[1]; $("meWho").classList.remove("veil");
+      $("meBtn").classList.add("hidden"); $("meHint").classList.add("hidden");
+    };
+  }
+  window.addEventListener("hashchange",viewLink);
+
+  var current=null, curBtn=null;
+  function openModal(n,btn){
+    current=n; curBtn=btn;
+    $("mTitle").textContent=n+", você tirou:";
+    $("mWho").textContent=pairs[n]; $("mWho").classList.add("veil");
+    $("mHint").classList.remove("hidden");
+    $("reveal").classList.remove("hidden"); $("hide").classList.add("hidden");
+    $("modal").classList.remove("hidden"); $("reveal").focus();
+  }
+  $("reveal").onclick=function(){
+    $("mWho").classList.remove("veil"); $("mHint").classList.add("hidden");
+    $("reveal").classList.add("hidden"); $("hide").classList.remove("hidden"); $("hide").focus();
+  };
+  $("hide").onclick=function(){
+    seen[current]=true; if(curBtn) curBtn.className="seen";
+    $("mWho").textContent=""; $("modal").classList.add("hidden");
+  };
+
+  $("add").onclick=addName;
+  $("name").addEventListener("keydown",function(e){if(e.key==="Enter"){e.preventDefault();addName()}});
+  $("draw").onclick=function(){draw();showResult()};
+
+  var armed=false;
+  $("redo").onclick=function(){
+    if(!armed){armed=true;$("confirm").textContent="Isso descarta o sorteio atual. Toque em “Novo sorteio” de novo para confirmar.";
+      setTimeout(function(){armed=false;$("confirm").textContent=""},4000);return}
+    armed=false;draw();showResult();
+  };
+  $("reset").onclick=function(){
+    pairs={};seen={};$("result").classList.add("hidden");$("setup").classList.remove("hidden");render();
+  };
+  render();
+  viewLink();
+})();
+</script>
+</body>
+</html>
